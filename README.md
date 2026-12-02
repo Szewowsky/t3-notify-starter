@@ -12,15 +12,24 @@ Lekki, bezpieczny starter (zero zależności npm, działa na samym **Node.js 18+
 [Ten sam wątek T3] <--(t3_thread_send po thread_id + ask_id)--- [Grok Bot po Twojej odpowiedzi]
 ```
 
-## Najprostszy start — niech Twój agent AI zainstaluje to za Ciebie
+## Najprostszy start - interaktywna instrukcja (kolejność 1:1 z filmem)
 
-Działa z **Claude Code, Codexem, Gemini (Antigravity)** i każdym innym agentem w T3 Code. Pobierz tę paczkę obok swojego projektu i wklej agentowi jedno zdanie:
+👉 **Otwórz interaktywny konfigurator:** **https://szewowsky.github.io/t3-notify-starter/** *(wpisujesz nazwę projektu i bota, przełączasz Mac / VPS 24/7 i kopiujesz gotowe wklejki - nic nie musisz pobierać ręcznie).*
+
+### Kolejność wdrożenia (ok. 10 minut)
+
+1. **Krok 1 - Wystaw T3 Code przez MCP** (`Cmd+K` -> *Use T3 Code in another app (MCP)* -> włącz *T3 Connect* -> **Copy MCP URL**; na VPS: `t3 up --connect --lan --yes`).
+2. **Krok 2 - Ustaw Grok Bota** (nowy dedykowany bot + MCP URL z Kroku 1 + instrukcja główna + rutyna Webhook na aplikacji desktopowej) → [GROK-BOT-PROMPT.md](GROK-BOT-PROMPT.md).
+3. **Krok 3 - 1 wklejka do dowolnego agenta AI w T3 Code** (Claude Code, Codex albo Gemini - agent sam pobierze paczkę, zainstaluje pliki i posprząta `/tmp`):
 
 ```text
-Przeczytaj plik INSTALL-AGENT.md z paczki t3-notify-starter i przeprowadź mnie krok po kroku przez instalację i konfigurację powiadomień do mojego Grok Bota w tym projekcie.
+Pobierz paczkę t3-notify-starter z GitHuba poleceniem:
+git clone --depth 1 https://github.com/Szewowsky/t3-notify-starter.git /tmp/t3-notify-starter
+
+Następnie przeczytaj plik /tmp/t3-notify-starter/INSTALL-AGENT.md i przeprowadź mnie krok po kroku przez instalację i konfigurację powiadomień do mojego Grok Bota w tym projekcie. Po skopiowaniu plików usuń katalog tymczasowy /tmp/t3-notify-starter.
 ```
 
-Agent sam sprawdzi system (Mac vs VPS), skopiuje skrypt i skill, dopisze 1 linijkę w `AGENTS.md`/`CLAUDE.md`, przygotuje spersonalizowane prompty do Grok Bota, poda Ci bezpieczną komendę `--setup` do terminala i zrobi z Tobą żywy test w obie strony.
+4. **Krok 4 - Zapisz sekrety poza czatem (`--setup`) i zrób test na żywo `QUESTION -> A`** (szczegóły: [docs/SETUP-DESKTOP.md](docs/SETUP-DESKTOP.md) dla macOS lub [docs/SETUP-VPS.md](docs/SETUP-VPS.md) dla VPS 24/7).
 
 ---
 
@@ -37,31 +46,20 @@ Agent sam sprawdzi system (Mac vs VPS), skopiuje skrypt i skill, dopisze 1 linij
 
 ---
 
-## Kolejność wdrożenia (10 minut)
+## Instalacja ręczna (bez agenta)
 
-1. **Ustaw Grok Bota** (nowy dedykowany bot + T3 Code MCP + rutyna Webhook) → [GROK-BOT-PROMPT.md](GROK-BOT-PROMPT.md).
-2. **Wybierz środowisko** i zapisz dane webhooka bezpiecznie poza repo:
-   - na komputerze → [docs/SETUP-DESKTOP.md](docs/SETUP-DESKTOP.md),
-   - na serwerze VPS (24/7) → [docs/SETUP-VPS.md](docs/SETUP-VPS.md).
-3. **Podepnij skill i 1 linijkę w `AGENTS.md` / `CLAUDE.md`** swojego projektu (poniżej — ręcznie albo jednym promptem).
+Uruchom w terminalu w katalogu swojego projektu:
 
----
-
-## Konfiguracja po stronie agenta (w dowolnym projekcie)
-
-### Opcja A: Jednym promptem (wklej swojemu Claude Code / Codexowi / Gemini)
-
-```text
-Podepnij paczkę t3-notify-starter do tego repozytorium:
-1. Skopiuj tools/t3-notify.mjs oraz .agents/skills/t3-notify/SKILL.md do tego projektu (dla Claude Code utwórz też symlink .claude/skills/t3-notify -> ../../.agents/skills/t3-notify).
-2. Dodaj do AGENTS.md (lub CLAUDE.md) jedną linijkę z profilem bota "<NAZWA_BOTA>" wskazującą skill `t3-notify`.
-3. Uruchom próbę na sucho: node tools/t3-notify.mjs --bot <NAZWA_BOTA> --dry-run done "Test".
-4. NIE pytaj mnie o URL ani token webhooka w czacie — na końcu podaj mi tylko gotową komendę `--setup <NAZWA_BOTA>`, którą sam uruchomię w terminalu.
+```sh
+git clone --depth 1 https://github.com/Szewowsky/t3-notify-starter.git /tmp/t3-notify-starter
+mkdir -p tools .agents/skills/t3-notify .claude/skills
+cp /tmp/t3-notify-starter/tools/t3-notify.mjs tools/ && chmod +x tools/t3-notify.mjs
+cp /tmp/t3-notify-starter/.agents/skills/t3-notify/SKILL.md .agents/skills/t3-notify/
+ln -sfn ../../.agents/skills/t3-notify .claude/skills/t3-notify
+rm -rf /tmp/t3-notify-starter
 ```
 
-### Opcja B: Ręcznie (1 linijka do `AGENTS.md` / `CLAUDE.md`)
-
-Skopiuj `tools/t3-notify.mjs` oraz `.agents/skills/t3-notify/SKILL.md` do swojego projektu (dla Claude Code: `mkdir -p .claude/skills && ln -s ../../.agents/skills/t3-notify .claude/skills/t3-notify`) i dopisz w `AGENTS.md` (lub `CLAUDE.md`):
+Potem dopisz dokładnie 1 linijkę w `AGENTS.md` (lub `CLAUDE.md`):
 
 ```markdown
 ## Powiadomienia do bota
